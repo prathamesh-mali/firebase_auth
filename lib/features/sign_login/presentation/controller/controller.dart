@@ -25,13 +25,57 @@ class AuthController extends GetxController {
   Future<void> signInWithGoogle() async {
     try {
       isLoading.value = true;
-      final result = await _signInWithGoogleUseCase.call();
+      final result = await _signInWithGoogleUseCase.signInWithGoogle();
       if (result != null) {
         user.value = result;
         Get.snackbar("Welcome", "${result.name}");
         Get.offNamed('/welcome-home', arguments: result);
       } else {
         Get.snackbar("Cancelled", "Google sign-in cancelled");
+      }
+    } catch (e) {
+      log(e.toString());
+      Get.snackbar("Error", e.toString());
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> signInWithEmailAndPassword(String email, String password) async {
+    try {
+      isLoading.value = true;
+      final result = await _signInWithGoogleUseCase.signInWithEmailAndPassword(
+        email,
+        password,
+      );
+      if (result != null) {
+        user.value = result;
+        Get.snackbar("Welcome", "${result.name}");
+        Get.offNamed('/welcome-home', arguments: result);
+      } else {
+        Get.snackbar("Error", "Invalid email or password");
+      }
+    } catch (e) {
+      log(e.toString());
+      Get.snackbar("Error", e.toString());
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> loginWithEmailAndPassword(String email, String password) async {
+    try {
+      isLoading.value = true;
+      final result = await _signInWithGoogleUseCase.loginWithEmailAndPassword(
+        email,
+        password,
+      );
+      if (result != null) {
+        user.value = result;
+        Get.snackbar("Welcome Back", "${result.name}");
+        Get.offNamed('/welcome-home', arguments: result);
+      } else {
+        Get.snackbar("Error", "Invalid email or password");
       }
     } catch (e) {
       log(e.toString());

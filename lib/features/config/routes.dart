@@ -14,12 +14,12 @@ class AppRoutes {
   static final pages = [
     GetPage(
       name: Routes.signInScreen,
-      page: () => SignInScreen(),
+      page: () => const SignInScreen(),
       binding: AuthBinding(),
     ),
     GetPage(
       name: Routes.loginScreen,
-      page: () => LoginScreen(),
+      page: () => const LoginScreen(),
       binding: AuthBinding(),
     ),
     GetPage(

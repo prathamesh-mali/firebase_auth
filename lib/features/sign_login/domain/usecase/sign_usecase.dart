@@ -7,7 +7,22 @@ class SignInWithGoogleUseCase {
 
   SignInWithGoogleUseCase(this.repository);
 
-  Future<UserEntity?> call() async {
+  Future<UserEntity?> signInWithGoogle() async {
     return await repository.signInWithGoogle();
+  }
+
+  Future<UserEntity?> signInWithEmailAndPassword(
+    String email,
+    String password,
+  ) {
+    return repository.signInWithEmailAndPassword(email, password);
+  }
+
+  Future<UserEntity?> loginWithEmailAndPassword(String email, String password) {
+    return repository.loginWithEmailAndPassword(email, password);
+  }
+
+  Future<void> signOut() async {
+    await repository.signOut();
   }
 }

@@ -1,8 +1,10 @@
 import 'dart:ui';
 
+import 'package:firebase_auth_demo/features/sign_login/presentation/controller/controller.dart';
 import 'package:firebase_auth_demo/features/sign_login/presentation/login.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get/route_manager.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -17,6 +19,10 @@ class _SignInScreenState extends State<SignInScreen>
   late AnimationController _controller;
   late Animation<double> _animation1;
   late Animation<double> _animation2;
+  late TextEditingController _emailController;
+  late TextEditingController _passwordController;
+
+  final AuthController _authController = Get.find<AuthController>();
 
   @override
   void initState() {
@@ -36,6 +42,9 @@ class _SignInScreenState extends State<SignInScreen>
       begin: 40,
       end: 100,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+    _emailController = TextEditingController();
+    _passwordController = TextEditingController();
   }
 
   @override
@@ -121,12 +130,19 @@ class _SignInScreenState extends State<SignInScreen>
                             ),
                             const SizedBox(height: 20),
                             TextFormField(
+                              controller: _emailController,
                               decoration: InputDecoration(
                                 hintText: "Enter your email...",
                                 hintStyle: TextStyle(
                                   fontWeight: FontWeight.w400,
                                   fontSize: 14,
                                   color: Colors.grey.shade400,
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(100),
+                                  borderSide: BorderSide(
+                                    color: Colors.deepOrangeAccent.shade100,
+                                  ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(100),
@@ -138,6 +154,8 @@ class _SignInScreenState extends State<SignInScreen>
                             ),
                             const SizedBox(height: 10),
                             TextFormField(
+                              controller: _passwordController,
+                              keyboardType: TextInputType.visiblePassword,
                               decoration: InputDecoration(
                                 hintText: "Enter your password...",
                                 hintStyle: TextStyle(
@@ -151,21 +169,42 @@ class _SignInScreenState extends State<SignInScreen>
                                     color: Colors.grey.shade200,
                                   ),
                                 ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(100),
+                                  borderSide: BorderSide(
+                                    color: Colors.deepOrangeAccent.shade100,
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 20),
-                            ElevatedButton(
-                              onPressed: () {},
-                              style: ElevatedButton.styleFrom(
-                                minimumSize: const Size(double.infinity, 50),
-                                backgroundColor: Colors.deepOrangeAccent,
-                              ),
-                              child: const Text(
-                                "Submit",
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
+                            Obx(
+                              () => ElevatedButton(
+                                onPressed: () {
+                                  _authController.isLoading.value
+                                      ? null
+                                      : _authController
+                                            .signInWithEmailAndPassword(
+                                              _emailController.text,
+                                              _passwordController.text,
+                                            );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  minimumSize: const Size(double.infinity, 50),
+                                  backgroundColor: Colors.deepOrangeAccent,
                                 ),
+                                child: _authController.isLoading.value
+                                    ? CircularProgressIndicator(
+                                        color: Colors.deepOrangeAccent.shade100,
+                                        strokeWidth: 2,
+                                      )
+                                    : const Text(
+                                        "Submit",
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          color: Colors.white,
+                                        ),
+                                      ),
                               ),
                             ),
                             const SizedBox(height: 20),

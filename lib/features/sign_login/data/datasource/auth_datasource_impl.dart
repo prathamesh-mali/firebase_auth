@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_demo/features/sign_login/data/datasource/auth_datasource.dart';
 import 'package:firebase_auth_demo/features/sign_login/data/model/user_data_model.dart';
@@ -32,8 +34,37 @@ class AuthRemoteDataSourceImpl implements AuthDatasource {
   }
 
   @override
+  Future<UserModel?> signInWithEmailAndPassword(
+    String email,
+    String password,
+  ) async {
+    final userCredential = await firebaseAuth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    final user = userCredential.user;
+
+    return UserModel.fromFirebaseUser(user!);
+  }
+
+  @override
   Future<void> signOut() async {
     await googleSignIn.signOut();
     await firebaseAuth.signOut();
+  }
+
+  @override
+  Future<UserModel?> loginWithEmailAndPassword(
+    String email,
+    String password,
+  ) async {
+    log('Email: $email, Password: $password');
+    final userCredential = await firebaseAuth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    final user = userCredential.user;
+
+    return UserModel.fromFirebaseUser(user!);
   }
 }

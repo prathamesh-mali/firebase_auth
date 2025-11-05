@@ -18,6 +18,8 @@ class LoginScreenState extends State<LoginScreen>
   late AnimationController _controller;
   late Animation<double> _animation1;
   late Animation<double> _animation2;
+  late TextEditingController _emailController;
+  late TextEditingController _passwordController;
 
   final authController = Get.find<AuthController>();
 
@@ -41,6 +43,9 @@ class LoginScreenState extends State<LoginScreen>
       begin: 40,
       end: 100,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+    _emailController = TextEditingController();
+    _passwordController = TextEditingController();
   }
 
   @override
@@ -131,12 +136,19 @@ class LoginScreenState extends State<LoginScreen>
                             ),
                             const SizedBox(height: 20),
                             TextFormField(
+                              controller: _emailController,
                               decoration: InputDecoration(
                                 hintText: "Enter your email...",
                                 hintStyle: TextStyle(
                                   fontWeight: FontWeight.w400,
                                   fontSize: 14,
                                   color: Colors.grey.shade400,
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(100),
+                                  borderSide: BorderSide(
+                                    color: Colors.deepOrangeAccent.shade100,
+                                  ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(100),
@@ -148,12 +160,22 @@ class LoginScreenState extends State<LoginScreen>
                             ),
                             const SizedBox(height: 10),
                             TextFormField(
+                              controller: _passwordController,
+                              keyboardType: TextInputType.visiblePassword,
+                              obscureText: true,
+                              obscuringCharacter: "*",
                               decoration: InputDecoration(
                                 hintText: "Enter your password...",
                                 hintStyle: TextStyle(
                                   fontWeight: FontWeight.w400,
                                   fontSize: 14,
                                   color: Colors.grey.shade400,
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(100),
+                                  borderSide: BorderSide(
+                                    color: Colors.deepOrangeAccent.shade100,
+                                  ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(100),
@@ -165,18 +187,34 @@ class LoginScreenState extends State<LoginScreen>
                             ),
                             const SizedBox(height: 20),
                             ElevatedButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                authController.isLoading.value
+                                    ? null
+                                    : authController.loginWithEmailAndPassword(
+                                        _emailController.text,
+                                        _passwordController.text,
+                                      );
+                              },
                               style: ElevatedButton.styleFrom(
                                 minimumSize: const Size(double.infinity, 50),
                                 backgroundColor: Colors.deepOrangeAccent,
                               ),
-                              child: const Text(
-                                "Submit",
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                ),
-                              ),
+                              child: authController.isLoading.value
+                                  ? SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.deepOrangeAccent.shade100,
+                                      ),
+                                    )
+                                  : const Text(
+                                      "Submit",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                      ),
+                                    ),
                             ),
                             const SizedBox(height: 10),
                             Row(
@@ -214,19 +252,24 @@ class LoginScreenState extends State<LoginScreen>
                                   ),
                                   child: authController.isLoading.value
                                       ? Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
                                             SizedBox(
                                               width: 16,
                                               height: 16,
                                               child: CircularProgressIndicator(
                                                 strokeWidth: 2,
+                                                color: Colors
+                                                    .deepOrangeAccent
+                                                    .shade100,
                                               ),
                                             ),
                                           ],
                                         )
                                       : Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
                                             Text(
                                               "Sign with Google",
@@ -236,7 +279,10 @@ class LoginScreenState extends State<LoginScreen>
                                               ),
                                             ),
                                             SizedBox(width: 10),
-                                            Icon(FontAwesomeIcons.google, size: 16),
+                                            Icon(
+                                              FontAwesomeIcons.google,
+                                              size: 16,
+                                            ),
                                           ],
                                         ),
                                 ),

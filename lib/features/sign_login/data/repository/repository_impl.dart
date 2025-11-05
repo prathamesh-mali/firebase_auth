@@ -16,4 +16,17 @@ class AuthDatasourceRepositoryImpl implements AuthDatasourceRepository {
   Future<void> signOut() async {
     await remoteDataSource.signOut();
   }
+
+  @override
+  Future<UserEntity?> signInWithEmailAndPassword(
+    String email,
+    String password,
+  ) {
+    return remoteDataSource.signInWithEmailAndPassword(email, password);
+  }
+
+  @override
+  Future<UserEntity?> loginWithEmailAndPassword(String email, String password) {
+    return remoteDataSource.loginWithEmailAndPassword(email, password);
+  }
 }
