@@ -1,0 +1,19 @@
+import 'package:firebase_auth_demo/features/sign_login/data/datasource/auth_datasource.dart';
+import 'package:firebase_auth_demo/features/sign_login/domain/entities/user_entity.dart';
+import 'package:firebase_auth_demo/features/sign_login/domain/repository/repository.dart';
+
+class AuthDatasourceRepositoryImpl implements AuthDatasourceRepository {
+  final AuthDatasource remoteDataSource;
+
+  AuthDatasourceRepositoryImpl(this.remoteDataSource);
+
+  @override
+  Future<UserEntity?> signInWithGoogle() async {
+    return await remoteDataSource.signInWithGoogle();
+  }
+
+  @override
+  Future<void> signOut() async {
+    await remoteDataSource.signOut();
+  }
+}

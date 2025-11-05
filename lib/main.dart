@@ -1,8 +1,14 @@
-import 'package:firebase_auth_demo/features/login/login.dart';
+import 'package:firebase_auth_demo/features/config/routes.dart';
+import 'package:firebase_auth_demo/features/sign_login/presentation/binding/bindings.dart';
+import 'package:firebase_auth_demo/firebase_options.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get_navigation/src/root/get_material_app.dart';
+import 'package:get/get.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   runApp(const MyApp());
 }
 
@@ -17,7 +23,9 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: LoginScreen(),
+      getPages: AppRoutes.pages,
+      initialRoute: Routes.loginScreen,
+      initialBinding: AuthBinding(),
     );
   }
 }

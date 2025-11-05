@@ -1,0 +1,31 @@
+import 'package:firebase_auth_demo/features/sign_login/presentation/binding/bindings.dart';
+import 'package:firebase_auth_demo/features/sign_login/presentation/login.dart';
+import 'package:firebase_auth_demo/features/sign_login/presentation/sign.dart';
+import 'package:firebase_auth_demo/features/sign_login/presentation/welcome_home.dart';
+import 'package:get/get.dart';
+
+class Routes {
+  static const String signInScreen = '/sign-in';
+  static const String loginScreen = '/login';
+  static const String welcomeHomeScreen = '/welcome-home';
+}
+
+class AppRoutes {
+  static final pages = [
+    GetPage(
+      name: Routes.signInScreen,
+      page: () => SignInScreen(),
+      binding: AuthBinding(),
+    ),
+    GetPage(
+      name: Routes.loginScreen,
+      page: () => LoginScreen(),
+      binding: AuthBinding(),
+    ),
+    GetPage(
+      name: Routes.welcomeHomeScreen,
+      page: () => const WelcomeHomeScreen(),
+      binding: AuthBinding(),
+    ),
+  ];
+}

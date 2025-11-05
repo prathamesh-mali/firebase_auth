@@ -1,10 +1,10 @@
 import 'dart:ui';
-import 'package:firebase_auth_demo/features/sign/sign.dart';
+import 'package:firebase_auth_demo/features/sign_login/presentation/controller/controller.dart';
+import 'package:firebase_auth_demo/features/sign_login/presentation/sign.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/route_manager.dart';
+import 'package:get/get.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -18,6 +18,8 @@ class LoginScreenState extends State<LoginScreen>
   late AnimationController _controller;
   late Animation<double> _animation1;
   late Animation<double> _animation2;
+
+  final authController = Get.find<AuthController>();
 
   @override
   void initState() {
@@ -197,48 +199,72 @@ class LoginScreenState extends State<LoginScreen>
                               ],
                             ),
                             const SizedBox(height: 20),
-
-                            Container(
-                              padding: EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(40),
-                                border: Border.all(color: Colors.black26),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    "Sign with Google",
-                                    style: TextStyle(
-                                      color: Colors.black,
-                                      fontSize: 16,
-                                    ),
+                            Obx(() {
+                              return GestureDetector(
+                                onTap: authController.isLoading.value
+                                    ? null
+                                    : () {
+                                        authController.signInWithGoogle();
+                                      },
+                                child: Container(
+                                  padding: EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(40),
+                                    border: Border.all(color: Colors.black26),
                                   ),
-                                  SizedBox(width: 10),
-                                  Icon(FontAwesomeIcons.google, size: 12),
-                                ],
-                              ),
-                            ),
+                                  child: authController.isLoading.value
+                                      ? Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      : Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              "Sign with Google",
+                                              style: TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 16,
+                                              ),
+                                            ),
+                                            SizedBox(width: 10),
+                                            Icon(FontAwesomeIcons.google, size: 16),
+                                          ],
+                                        ),
+                                ),
+                              );
+                            }),
                             const SizedBox(height: 10),
-                            Container(
-                              padding: EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(40),
-                                border: Border.all(color: Colors.black26),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    "Sign with Apple",
-                                    style: TextStyle(
-                                      color: Colors.black,
-                                      fontSize: 16,
+                            GestureDetector(
+                              onTap: () {},
+                              child: Container(
+                                padding: EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(40),
+                                  border: Border.all(color: Colors.black26),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      "Sign with Apple",
+                                      style: TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 16,
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  Icon(FontAwesomeIcons.apple, size: 16),
-                                ],
+                                    SizedBox(width: 10),
+                                    Icon(FontAwesomeIcons.apple, size: 16),
+                                  ],
+                                ),
                               ),
                             ),
                             const SizedBox(height: 20),
