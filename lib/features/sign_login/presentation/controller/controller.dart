@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_demo/features/sign_login/data/datasource/auth_datasource.dart';
 import 'package:firebase_auth_demo/features/sign_login/domain/repository/repository.dart';
 import 'package:firebase_auth_demo/features/sign_login/domain/usecase/sign_usecase.dart';
@@ -8,7 +9,9 @@ import '../../domain/entities/user_entity.dart';
 
 class AuthController extends GetxController {
   final isLoading = false.obs;
+  RxBool codeSent = false.obs;
   final user = Rxn<UserEntity>();
+  final FirebaseAuth firebaseAuth = FirebaseAuth.instance;
 
   late final SignInWithGoogleUseCase _signInWithGoogleUseCase;
   late final AuthDatasource _authDatasource;
@@ -89,8 +92,48 @@ class AuthController extends GetxController {
     try {
       await _authDatasource.signOut();
       user.value = null;
+      Get.offNamed("/login");
     } catch (e) {
       Get.snackbar("Error", e.toString());
+    }
+  }
+
+  Future<void> loginWithPhoneNumber(String phoneNumber) async {
+    try {
+      isLoading.value = true;
+      await _signInWithGoogleUseCase.loginWithPhoneNumber(phoneNumber);
+      codeSent.value = true;
+      Get.snackbar("Info", "OTP sent to $phoneNumber");
+    } catch (e) {
+      log(e.toString());
+      Get.snackbar("Error", e.toString());
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> verifyPhoneNumber(String verificationId, String smsCode) async {
+    try {
+      isLoading.value = true;
+      await _signInWithGoogleUseCase.verifyPhoneNumber(verificationId, smsCode);
+      final currentUser = firebaseAuth.currentUser;
+      if (currentUser != null) {
+        final userModel = UserEntity(
+          uid: currentUser.uid,
+          name: currentUser.phoneNumber ?? 'Phone User',
+          email: currentUser.email ?? '',
+        );
+        user.value = userModel;
+        Get.snackbar("Welcome", "${userModel.name}");
+        Get.offNamed('/welcome-home', arguments: userModel);
+      } else {
+        Get.snackbar("Error", "Failed to sign in with phone number");
+      }
+    } catch (e) {
+      log(e.toString());
+      Get.snackbar("Error", e.toString());
+    } finally {
+      isLoading.value = false;
     }
   }
 }

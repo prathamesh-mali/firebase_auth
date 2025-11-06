@@ -1,7 +1,7 @@
 import 'package:firebase_auth_demo/features/sign_login/presentation/binding/bindings.dart';
-import 'package:firebase_auth_demo/features/sign_login/presentation/login.dart';
-import 'package:firebase_auth_demo/features/sign_login/presentation/sign.dart';
-import 'package:firebase_auth_demo/features/sign_login/presentation/welcome_home.dart';
+import 'package:firebase_auth_demo/features/sign_login/presentation/pages/login.dart';
+import 'package:firebase_auth_demo/features/sign_login/presentation/pages/sign.dart';
+import 'package:firebase_auth_demo/features/sign_login/presentation/pages/welcome_home.dart';
 import 'package:get/get.dart';
 
 class Routes {

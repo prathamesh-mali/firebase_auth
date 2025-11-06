@@ -33,6 +33,11 @@ migrate_working_dir/
 /build/
 /coverage/
 
+
+#firebase related
+
+firebase_options.dart
+
 # Symbolication related
 app.*.symbols
 

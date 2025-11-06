@@ -8,10 +8,10 @@ class WelcomeHomeScreen extends StatefulWidget {
   const WelcomeHomeScreen({super.key});
 
   @override
-  _WelcomeHomeScreenState createState() => _WelcomeHomeScreenState();
+  WelcomeHomeScreenState createState() => WelcomeHomeScreenState();
 }
 
-class _WelcomeHomeScreenState extends State<WelcomeHomeScreen>
+class WelcomeHomeScreenState extends State<WelcomeHomeScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation1;
@@ -130,7 +130,6 @@ class _WelcomeHomeScreenState extends State<WelcomeHomeScreen>
                                 ),
                                 onPressed: () {
                                   authController.signOut();
-                                  Get.back();
                                 },
                               ),
                             ],

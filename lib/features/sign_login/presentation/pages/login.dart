@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:firebase_auth_demo/features/sign_login/presentation/controller/controller.dart';
-import 'package:firebase_auth_demo/features/sign_login/presentation/sign.dart';
+import 'package:firebase_auth_demo/features/sign_login/presentation/pages/sign.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -20,6 +20,9 @@ class LoginScreenState extends State<LoginScreen>
   late Animation<double> _animation2;
   late TextEditingController _emailController;
   late TextEditingController _passwordController;
+
+  late TextEditingController _phoneController;
+  late TextEditingController _otpController;
 
   final authController = Get.find<AuthController>();
 
@@ -46,6 +49,8 @@ class LoginScreenState extends State<LoginScreen>
 
     _emailController = TextEditingController();
     _passwordController = TextEditingController();
+    _phoneController = TextEditingController();
+    _otpController = TextEditingController();
   }
 
   @override
@@ -135,88 +140,69 @@ class LoginScreenState extends State<LoginScreen>
                               ),
                             ),
                             const SizedBox(height: 20),
-                            TextFormField(
-                              controller: _emailController,
-                              decoration: InputDecoration(
-                                hintText: "Enter your email...",
-                                hintStyle: TextStyle(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14,
-                                  color: Colors.grey.shade400,
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(100),
-                                  borderSide: BorderSide(
-                                    color: Colors.deepOrangeAccent.shade100,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(100),
-                                  borderSide: BorderSide(
-                                    color: Colors.grey.shade200,
-                                  ),
+                            SingleChildScrollView(
+                              child: DefaultTabController(
+                                length: 2,
+                                child: Builder(
+                                  builder: (context) {
+                                    final tabController =
+                                        DefaultTabController.of(context);
+                                    final currentIndex = tabController.index;
+
+                                    return Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.transparent,
+                                            borderRadius: BorderRadius.circular(
+                                              100,
+                                            ),
+                                          ),
+                                          child: const TabBar(
+                                            dividerColor: Color(0x9FF8BBA8),
+                                            indicatorSize:
+                                                TabBarIndicatorSize.tab,
+                                            indicator: BoxDecoration(
+                                              color: Color(0x9FF8BBA8),
+                                              borderRadius: BorderRadius.only(
+                                                topLeft: Radius.circular(10),
+                                                topRight: Radius.circular(10),
+                                              ),
+                                            ),
+                                            labelStyle: TextStyle(
+                                              fontSize: 14,
+                                              color: Colors.deepOrange,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                            tabs: [
+                                              Tab(text: "Email"),
+                                              Tab(text: "Phone"),
+                                            ],
+                                          ),
+                                        ),
+                                        // Wrap TabBarView with IntrinsicHeight
+                                        SizedBox(
+                                          height: currentIndex == 0
+                                              ? 220
+                                              : (authController.codeSent.value
+                                                    ? 280
+                                                    : 180),
+                                          child: TabBarView(
+                                            physics:
+                                                const NeverScrollableScrollPhysics(),
+                                            children: [
+                                              buildEmailTab(),
+                                              buildPhoneTab(),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 10),
-                            TextFormField(
-                              controller: _passwordController,
-                              keyboardType: TextInputType.visiblePassword,
-                              obscureText: true,
-                              obscuringCharacter: "*",
-                              decoration: InputDecoration(
-                                hintText: "Enter your password...",
-                                hintStyle: TextStyle(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14,
-                                  color: Colors.grey.shade400,
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(100),
-                                  borderSide: BorderSide(
-                                    color: Colors.deepOrangeAccent.shade100,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(100),
-                                  borderSide: BorderSide(
-                                    color: Colors.grey.shade200,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            ElevatedButton(
-                              onPressed: () {
-                                authController.isLoading.value
-                                    ? null
-                                    : authController.loginWithEmailAndPassword(
-                                        _emailController.text,
-                                        _passwordController.text,
-                                      );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                minimumSize: const Size(double.infinity, 50),
-                                backgroundColor: Colors.deepOrangeAccent,
-                              ),
-                              child: authController.isLoading.value
-                                  ? SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.deepOrangeAccent.shade100,
-                                      ),
-                                    )
-                                  : const Text(
-                                      "Submit",
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                            ),
-                            const SizedBox(height: 10),
                             Row(
                               children: [
                                 Flexible(
@@ -352,6 +338,98 @@ class LoginScreenState extends State<LoginScreen>
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget buildEmailTab() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: 20),
+        TextFormField(
+          controller: _emailController,
+          decoration: inputDecoration("Enter your email..."),
+        ),
+        const SizedBox(height: 10),
+        TextFormField(
+          controller: _passwordController,
+          obscureText: true,
+          obscuringCharacter: "*",
+          decoration: inputDecoration("Enter your password..."),
+        ),
+        const SizedBox(height: 20),
+        ElevatedButton(
+          onPressed: () {
+            authController.loginWithEmailAndPassword(
+              _emailController.text,
+              _passwordController.text,
+            );
+          },
+          style: ElevatedButton.styleFrom(
+            minimumSize: const Size(double.infinity, 50),
+            backgroundColor: Colors.deepOrangeAccent,
+          ),
+          child: const Text(
+            "Submit",
+            style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Update buildPhoneTab to remove fixed height:
+  Widget buildPhoneTab() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: 20),
+        TextFormField(
+          controller: _phoneController,
+          decoration: inputDecoration("Enter your phone number..."),
+          keyboardType: TextInputType.phone,
+        ),
+        const SizedBox(height: 20),
+        if (authController.codeSent.value) ...[
+          TextFormField(
+            decoration: inputDecoration("Enter otp..."),
+            controller: _otpController,
+          ),
+          const SizedBox(height: 20),
+        ],
+        ElevatedButton(
+          onPressed: () {
+            authController.loginWithPhoneNumber("+91${_phoneController.text}");
+          },
+          style: ElevatedButton.styleFrom(
+            minimumSize: const Size(double.infinity, 50),
+            backgroundColor: Colors.deepOrangeAccent,
+          ),
+          child: const Text(
+            "Send OTP",
+            style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white),
+          ),
+        ),
+      ],
+    );
+  }
+
+  InputDecoration inputDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: TextStyle(
+        fontWeight: FontWeight.w400,
+        fontSize: 14,
+        color: Colors.grey.shade400,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(100),
+        borderSide: BorderSide(color: Colors.deepOrangeAccent.shade100),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(100),
+        borderSide: BorderSide(color: Colors.grey.shade200),
       ),
     );
   }

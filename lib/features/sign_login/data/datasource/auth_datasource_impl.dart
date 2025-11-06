@@ -8,6 +8,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 class AuthRemoteDataSourceImpl implements AuthDatasource {
   final FirebaseAuth firebaseAuth;
   final GoogleSignIn googleSignIn;
+  late String _verificationId;
 
   AuthRemoteDataSourceImpl({
     required this.firebaseAuth,
@@ -42,6 +43,7 @@ class AuthRemoteDataSourceImpl implements AuthDatasource {
       email: email,
       password: password,
     );
+
     final user = userCredential.user;
 
     return UserModel.fromFirebaseUser(user!);
@@ -67,4 +69,35 @@ class AuthRemoteDataSourceImpl implements AuthDatasource {
 
     return UserModel.fromFirebaseUser(user!);
   }
+
+  @override
+  Future<UserModel?> loginWithPhoneNumber(String phoneNumber) async {
+    await firebaseAuth.verifyPhoneNumber(
+      phoneNumber: phoneNumber,
+      verificationCompleted: (PhoneAuthCredential credential) async {
+        await firebaseAuth.signInWithCredential(credential);
+      },
+      verificationFailed: (FirebaseAuthException e) {
+        throw Exception(e.message);
+      },
+      codeSent: (String verificationId, int? resendToken) {
+        _verificationId = verificationId;
+      },
+      codeAutoRetrievalTimeout: (String verificationId) {
+        _verificationId = verificationId;
+      },
+    );
+    return null;
+  }
+
+  @override
+  Future<void> verifyPhoneNumber(String verificationId, String otp) async {
+    final credential = PhoneAuthProvider.credential(
+      verificationId: verificationId,
+      smsCode: otp,
+    );
+    await firebaseAuth.signInWithCredential(credential);
+  }
+
+  String get verificationId => _verificationId;
 }

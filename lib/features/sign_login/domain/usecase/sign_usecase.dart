@@ -25,4 +25,12 @@ class SignInWithGoogleUseCase {
   Future<void> signOut() async {
     await repository.signOut();
   }
+
+  Future<UserEntity?> loginWithPhoneNumber(String phoneNumber) {
+    return repository.loginWithPhoneNumber(phoneNumber);
+  }
+
+  Future<void> verifyPhoneNumber(String verificationId, String smsCode) {
+    return repository.verifyPhoneNumber(verificationId, smsCode);
+  }
 }

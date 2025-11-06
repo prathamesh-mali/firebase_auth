@@ -29,4 +29,14 @@ class AuthDatasourceRepositoryImpl implements AuthDatasourceRepository {
   Future<UserEntity?> loginWithEmailAndPassword(String email, String password) {
     return remoteDataSource.loginWithEmailAndPassword(email, password);
   }
+
+  @override
+  Future<UserEntity?> loginWithPhoneNumber(String phoneNumber) {
+    return remoteDataSource.loginWithPhoneNumber(phoneNumber);
+  }
+
+  @override
+  Future<void> verifyPhoneNumber(String verificationId, String smsCode) {
+    return remoteDataSource.verifyPhoneNumber(verificationId, smsCode);
+  }
 }
